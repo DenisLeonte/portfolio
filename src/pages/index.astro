@@ -63,7 +63,7 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <noscript>
       <style>
-        .rq-canvas, .rq-rail, .rq-hud-bottom, .rq-stagerail, .rq-chip { display: none; }
+        .rq-canvas, .rq-hud-bottom, .rq-stagerail, .rq-chip { display: none; }
       </style>
     </noscript>
   </head>
@@ -95,14 +95,13 @@ const structuredData = {
         <span class="rq-mono">Cluj-Napoca</span>
         <span class="rq-mono rq-hud-right" data-hud="depth"></span>
       </div>
-      <div class="rq-rail" aria-hidden="true"><span data-hud="dot"></span></div>
 
       <main>
         <!-- 1 · Hero -->
         <section class="rq-frame rq-hero" data-frame="hero" id="top">
           <div class="rq-hero-grid">
             <div class="rq-hero-copy">
-              <p class="rq-mono rq-label" data-reveal>Denis Leonte · Full-stack software engineer · Cluj-Napoca</p>
+              <p class="rq-mono rq-label" data-reveal><span class="rq-hide-sm">Denis Leonte · </span>Full-stack software engineer · Cluj-Napoca</p>
               <h1 class="rq-h1" data-reveal>I build websites and web applications.</h1>
               <p class="rq-intro" data-reveal>
                 I'm a full-stack engineer at .msg Systems, working on a Mercedes-Benz Group project. I also build sites
@@ -516,11 +515,6 @@ const structuredData = {
         display: flex; justify-content: space-between; gap: 16px; padding: 0 var(--pad) 22px;
       }
       .rq[data-stage='4'] .rq-hud-bottom { opacity: 0; }
-      .rq-rail {
-        position: fixed; z-index: 20; right: calc(var(--pad) * 0.5); top: 18vh; bottom: 14vh; width: 1px;
-        background: color-mix(in srgb, var(--fg) 28%, transparent);
-      }
-      .rq-rail span { position: absolute; left: -3px; top: 0; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: var(--accent); }
 
       /* Callouts pinned to objects in the scene (positioned by the scene script) */
       .rq-labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
@@ -744,27 +738,43 @@ const structuredData = {
       @media (max-width: 899px) {
         .rq-nav { display: none; }
         .rq-stagerail { top: 72px; gap: 12px; }
-        .rq-hero-grid { grid-template-columns: 1fr; align-content: center; padding-top: 100px; gap: 28px; }
-        .rq-hero-copy { gap: 14px; }
-        .rq-demo { padding: 18px; gap: 10px; }
+        .rq-hide-sm { display: none; }
+        .rq-hero { min-height: 0; }
+        .rq-hero-grid { grid-template-columns: 1fr; align-content: start; min-height: 100svh; padding: 88px 0 28px; gap: 16px; }
+        .rq-hero-copy { display: contents; }
+        .rq-label { order: 1; }
+        .rq-h1 { order: 2; font-size: 40px; }
+        .rq-intro { order: 3; font-size: 16px; }
+        .rq-demo-wrap { order: 4; }
+        .rq-minipaths { order: 5; gap: 8px; }
+        .rq-minipaths a { font-size: 14px; padding: 10px 14px; }
+        .rq-demo { padding: 16px; gap: 8px; border-radius: 18px; }
+        .rq-demo-title { font-size: 19px; }
+        .rq-field input { height: 42px; }
+        .rq-book { height: 50px; font-size: 17px; margin-top: 4px; box-shadow: 0 0 0 7px rgba(11, 122, 59, 0.16); }
         .rq-demo-note { display: none; }
         .rq-chip { left: var(--pad); right: var(--pad); width: auto; }
         .rq-copy { max-width: 100%; }
-        .rq-dive .rq-stage { justify-content: flex-end; padding-top: 0; padding-bottom: 90px; }
-        .rq-checklist li { padding: 10px 0; }
-        .rq-check-text { font-size: 14px; }
+        .rq-dive .rq-stage { justify-content: flex-end; padding: 0 0 12px; }
+        .rq-dive .rq-copy { gap: 10px; margin: 0 calc(var(--pad) * -1); padding: 64px var(--pad) 0; background: linear-gradient(to bottom, transparent 0, var(--bg) 52px); }
+        .rq-dive .rq-h2 { font-size: 30px; }
+        .rq-checklist { margin-top: 0; }
+        .rq-checklist li { padding: 8px 0; }
+        .rq-check-title { font-size: 17px; }
+        .rq-check-text { font-size: 13px; line-height: 1.35; }
         .rq-back-grid, .rq-build-grid, .rq-panels { grid-template-columns: 1fr; }
         .rq-process-list { display: none; }
         .rq-pin { min-height: 0; }
-        .rq-pin .rq-stage { position: static; height: auto; padding: 110px 0 40px; justify-content: flex-start; }
-        .rq-back .rq-stage { padding-top: 90px; }
+        .rq-pin .rq-stage { position: static; height: auto; padding: 36px 0 20px; justify-content: flex-start; }
+        .rq-back .rq-stage { padding-top: 96px; }
+        .rq-frame[id] { scroll-margin-top: 70px; }
         .rq.js [data-at] { opacity: 1; transform: none; }
         .rq-site-placeholder { display: none; }
         .rq-brief { min-height: 0; }
         .rq-behind-grid { grid-template-columns: 1fr; }
         .rq-projects, .rq-contact { grid-template-columns: 1fr; }
         .rq-build-label { text-align: left; }
-        .rq-hud-bottom, .rq-rail { display: none; }
+        .rq-hud-bottom { display: none; }
         .rq-top { background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding-bottom: 10px; }
         .rq-stagerail { top: 66px; padding: 4px var(--pad) 6px; left: 0; right: 0; background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
       }

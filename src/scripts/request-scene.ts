@@ -566,7 +566,7 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
 
     // The scene only exists during the dive: it fades in from the hero and out on the way back.
     const vis = smooth(0.35, 0.9, ss) * (1 - smooth(2.15, 2.6, ss));
-    canvas.style.opacity = String(vis * (wide ? 1 : 0.6));
+    canvas.style.opacity = String(vis * (wide ? 1 : 0.9));
     reveal = reduce ? 1 : smooth(0.4, 1.0, ss);
 
     const q = clamp(qc, 0, QMAX);
@@ -689,10 +689,10 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     const narrow = Math.max(1, 1.1 / camera.aspect);
     let focusY = lerp(H, pulseSmooth.y, b);
     focusY = lerp(focusY, H + 40, e);
-    const r = lerp(lerp(520, 320, b), 640, e) * narrow;
+    const r = lerp(lerp(520, 320, b), 640, e) * narrow * (wide ? 1 : 1.2);
     // Keep the scene right of the copy on wide screens, above it on narrow ones.
     if (wide) camera.setViewOffset(width, height, -width * lerp(lerp(0.14, 0.23, b), 0.23, e), 0, width, height);
-    else camera.setViewOffset(width, height, 0, height * 0.3, width, height);
+    else camera.setViewOffset(width, height, 0, height * 0.27, width, height);
     const drift = reduce ? 0 : Math.sin(time * 0.25) * 0.07 * (1 - b);
     const theta = 0.9 + 0.3 * qc + drift + pointer.sx * 0.1;
     const follow = b * (1 - e) * 0.35;
