@@ -1,8 +1,8 @@
 /**
  * "The Request" — the scroll-driven scene behind the homepage.
  *
- * One pulse travels up a four-layer stack (data → service → api → interface)
- * while the ground fades from dark to light. Scroll position is the only
+ * A booking travels down through three layers (saved, checked, connected)
+ * while the ground fades from light to dark and back. Scroll position is the only
  * driver; everything here is progressive enhancement over plain HTML.
  */
 import * as THREE from 'three';
@@ -15,6 +15,9 @@ const H = 70; // vertical distance between layers
 const S = 60; // half-size of the pulse path on a layer
 const SLAB = 68; // half-size of a layer slab
 const SAMPLES = 160; // trail samples per layer
+const LAYERS = 3;
+const QMAX = 4; // three layers plus the exit
+const QPER = 3.4; // pulse units travelled per frame of scroll in the dive
 const PATH: [number, number][] = [[-S, -S], [-S, 20], [10, 20], [10, -30], [S, -30], [S, S]];
 
 const DARK = { bg: '#0b0b0a', fg: '#eceae4', dim: '#a9a69e', accent: '#5cf08a' };
@@ -27,11 +30,17 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Position of the pulse for q in [0, 5]: four layers plus the exit. */
+/** Story coordinate to pulse coordinate: overview before the dive, then QPER per frame. */
+const qOf = (s: number) => (s < 1 ? s - 1 : (s - 1) * QPER);
+/** 1 = light ground, 0 = dark: light hero, dark dive, light from the way back on. */
+const lightAt = (s: number) => (s < 1.5 ? 1 - smooth(0.4, 0.95, s) : smooth(2.0, 2.45, s));
+
+/** Position of the pulse for q in [0, QMAX]: three layers plus the exit upwards. */
 function pulseAt(q: number, out: THREE.Vector3): THREE.Vector3 {
-  const k = Math.min(4, Math.floor(q));
+  const k = Math.min(LAYERS, Math.floor(q));
   const f = clamp(q - k);
-  if (k === 4) return out.set(-S, 4 * H + 10 + f * 3 * H, -S);
+  const last = (LAYERS - 1) % 2 === 0 ? 1 : -1;
+  if (k === LAYERS) return out.set(last * S, LAYERS * H + 10 + f * 3 * H, last * S);
   const sign = k % 2 === 0 ? 1 : -1;
   const y = k * H + 10;
   if (f >= 0.8) return out.set(sign * S, y + ((f - 0.8) / 0.2) * H, sign * S);
@@ -126,27 +135,12 @@ interface LayerDetail {
   outline?: boolean;
 }
 
-interface Screen {
-  group: THREE.Group;
-  outline: THREE.LineBasicMaterial;
-  fill: THREE.MeshBasicMaterial;
-  inner: THREE.LineBasicMaterial;
-  more: THREE.LineBasicMaterial;
-  stand: THREE.MeshLambertMaterial;
-  trigger: number;
-  a: number;
-  d: number;
-  s: number;
-}
-
 export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-frame]'));
-  const degEl = root.querySelector<HTMLElement>('[data-hud="deg"]');
-  const frameEl = root.querySelector<HTMLElement>('[data-hud="frame"]');
   const depthEl = root.querySelector<HTMLElement>('[data-hud="depth"]');
   const dotEl = root.querySelector<HTMLElement>('[data-hud="dot"]');
-  const DEPTHS = ['overview', 'depth −3 · data', 'depth −2 · service', 'depth −1 · api', 'depth 0 · surface', 'response'];
+  const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
 
   /** Story coordinate: frame index plus progress through it, read at mid-viewport. */
   const story = () => {
@@ -181,12 +175,22 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     }
   };
 
-  const hud = (s: number, deg: number) => {
-    const i = Math.min(frames.length - 1, Math.floor(s));
-    if (degEl) degEl.textContent = `${String(Math.round(deg) % 360).padStart(3, '0')}°`;
-    if (frameEl) frameEl.textContent = `the request · frame ${i + 1} of ${frames.length}`;
-    if (depthEl) depthEl.textContent = DEPTHS[i] ?? '';
+  let lastStage = -1;
+  const hud = (s: number, q: number) => {
+    if (depthEl) {
+      depthEl.textContent = s >= 1 && s < 2.4 ? `layer ${Math.min(LAYERS, Math.floor(clamp(q, 0, LAYERS - 0.001)) + 1)} of ${LAYERS}` : '';
+    }
     if (dotEl) dotEl.style.top = `${clamp(s / frames.length) * 100}%`;
+    steps.forEach((el, k) => {
+      const st = q >= k + 0.62 ? 'done' : q >= k - 0.05 ? 'now' : '';
+      if (el.dataset.state !== st) el.dataset.state = st;
+    });
+    // How far along the four-step process the visitor is (brief, design, build, launch).
+    const stage = s < 3 ? 0 : s < 3.45 ? 1 : s < 4 ? 2 : s < 5 ? 3 : 4;
+    if (stage !== lastStage) {
+      lastStage = stage;
+      root.dataset.stage = String(stage);
+    }
     root.style.setProperty('--hero', String(clamp(s)));
   };
 
@@ -198,8 +202,8 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     root.classList.add('no-gl');
     const flat = () => {
       const s = story();
-      paint(smooth(2.7, 3.12, s - 1));
-      hud(s, 40 * (s + 1));
+      paint(lightAt(s));
+      hud(s, qOf(s));
     };
     window.addEventListener('scroll', flat, { passive: true });
     flat();
@@ -215,13 +219,12 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const gridMats: THREE.LineBasicMaterial[] = [];
   const layerLines: THREE.LineSegments[] = [];
   const props: Prop[] = [];
-  const screens: Screen[] = [];
   const layerDetails: LayerDetail[] = [];
   const lineMat = () => new THREE.LineBasicMaterial({ transparent: true, depthWrite: false, fog: false });
-  // The stack turns from drawing into object on the way up: no faces on the data
-  // layer, translucent ones on service, nearly solid on api, fully solid on interface.
-  const SOLID = [0, 0.42, 0.8, 1];
-  const SLAB_SOLID = [0, 0.22, 0.55, 0.94];
+  // The stack turns from drawing into object on the way down: no faces on the saved
+  // layer, translucent ones on the checked layer, nearly solid on the connected one.
+  const SOLID = [0, 0.5, 0.92];
+  const SLAB_SOLID = [0, 0.3, 0.78];
   const solidMat = () =>
     new THREE.MeshLambertMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const solidMesh = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
@@ -242,7 +245,7 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     layerDetails.push({ lines, mat, layer, from, to, strength });
   };
 
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < LAYERS; k++) {
     const y = k * H;
     const slab: number[] = [];
     pushBox(slab, 0, y - 4, 0, SLAB * 2, 4, SLAB * 2);
@@ -279,19 +282,12 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
         for (let gz = -40; gz <= 40; gz += 20) marks.push(gx - 1.6, y + 0.1, gz, gx + 1.6, y + 0.1, gz, gx, y + 0.1, gz - 1.6, gx, y + 0.1, gz + 1.6);
       }
     }
-    if (k >= 3) {
-      for (let g = -65; g <= 65; g += 5) {
-        const l = g % 10 === 0 ? 3.2 : 1.6;
-        marks.push(g, y, SLAB, g, y, SLAB + l, g, y, -SLAB, g, y, -SLAB - l, SLAB, y, g, SLAB + l, y, g, -SLAB, y, g, -SLAB - l, y, g);
-      }
-    }
     if (marks.length) addLayerDetail(marks, k, 0.35, 1, 0.75);
   }
 
   // Links between the things on each layer.
   const DATA = [[-30, -30, 14], [-25, 50, 18], [40, -5, 10], [35, 45, 22]] as const;
   const SERVICES = [[30, 25, 28], [-35, -40, 18], [22, -48, 40], [-40, 5, 12], [42, 52, 22]] as const;
-  const SCREENS = [[28, -34, 0.2], [-18, 4, 0.42], [30, 44, 0.64]] as const;
   const inset = (a: number[], y: number, r: number) => a.push(-r, y, -r, r, y, -r, r, y, -r, r, y, r, r, y, r, -r, y, r, -r, y, r, -r, y, -r);
   {
     const l0: number[] = [];
@@ -305,12 +301,6 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     inset(l2, 2 * H + 0.15, 30);
     l2.push(-50, 2 * H + 0.15, -50, -30, 2 * H + 0.15, -30, 50, 2 * H + 0.15, 50, 30, 2 * H + 0.15, 30, -50, 2 * H + 0.15, 50, -30, 2 * H + 0.15, 30, 50, 2 * H + 0.15, -50, 30, 2 * H + 0.15, -30);
     addLayerDetail(l2, 2, 0.15, 1, 0.5);
-    const l3: number[] = [];
-    inset(l3, 3 * H + 0.15, 50);
-    l3.push(SCREENS[0][0], 3 * H + 0.15, SCREENS[0][1], SCREENS[0][0], 3 * H + 0.15, -SLAB, SCREENS[1][0], 3 * H + 0.15, SCREENS[1][1], -SLAB, 3 * H + 0.15, SCREENS[1][1], SCREENS[2][0], 3 * H + 0.15, SCREENS[2][1], SCREENS[2][0], 3 * H + 0.15, SLAB);
-    pushLink(l3, 3 * H + 0.15, SCREENS[0][0], SCREENS[0][1], SCREENS[1][0], SCREENS[1][1]);
-    pushLink(l3, 3 * H + 0.15, SCREENS[1][0], SCREENS[1][1], SCREENS[2][0], SCREENS[2][1]);
-    addLayerDetail(l3, 3, 0.1, 1, 0.55);
   }
 
   const addProp = (positions: number[], extra: number[], layer: number, x: number, yOff: number, z: number, trigger: number, rise: boolean, spin = false, rotY = 0, solidGeo: THREE.BufferGeometry | null = null) => {
@@ -394,95 +384,20 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     layerDetails.push({ lines: scene.children[scene.children.length - 1] as THREE.LineSegments, mat: edge, layer, from: 0.04, to: 0.36, strength: 0.8, outline: true });
   };
   addTiles(2, [[-45, 45, 16, 16, 3], [45, -52, 20, 10, 2], [-48, -48, 12, 12, 5], [48, 50, 12, 18, 2.5], [-10, -50, 18, 8, 2], [-48, 0, 8, 22, 3.5]]);
-  addTiles(3, [[-48, -48, 26, 14, 2], [-52, -22, 14, 14, 4], [52, 0, 14, 30, 2], [-50, 40, 22, 22, 3], [-8, 52, 30, 10, 2], [0, -54, 22, 8, 5], [55, -52, 10, 10, 7], [-22, 30, 10, 10, 2], [52, 54, 14, 8, 3]]);
-
-  // Interface: screens go from wireframe to solid, with an abstract page drawn on each.
-  const W = 46, HT = 29;
-  const screenGeo = new THREE.PlaneGeometry(W, HT);
-  SCREENS.forEach(([x, z, trig], i) => {
-    const group = new THREE.Group();
-    group.position.set(x, 3 * H + HT / 2 + 3, z);
-    const outline = lineMat();
-    const o: number[] = [];
-    const w = W / 2, h = HT / 2;
-    o.push(-w, -h, 0, w, -h, 0, w, -h, 0, w, h, 0, w, h, 0, -w, h, 0, -w, h, 0, -w, -h, 0, -w, -h, 0, -w, -h - 3, 0, w, -h, 0, w, -h - 3, 0);
-    group.add(segments(o, outline));
-    const fill = new THREE.MeshBasicMaterial({ color: LIGHT.fg, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false });
-    const panel = new THREE.Mesh(screenGeo, fill);
-    panel.renderOrder = -1;
-    group.add(panel);
-    const stand = solidMat();
-    const post = solidMesh(new THREE.BoxGeometry(1.6, 3, 1.6), stand);
-    post.position.y = -HT / 2 - 1.5;
-    group.add(post);
-    const foot = solidMesh(new THREE.BoxGeometry(16, 0.9, 7), stand);
-    foot.position.y = -HT / 2 - 2.6;
-    group.add(foot);
-    scene.add(group);
-    // A different abstract layout per screen: title bar plus a few content blocks.
-    const ui: number[] = [];
-    const rect = (x0: number, y0: number, x1: number, y1: number) =>
-      ui.push(x0, y0, 0.2, x1, y0, 0.2, x1, y0, 0.2, x1, y1, 0.2, x1, y1, 0.2, x0, y1, 0.2, x0, y1, 0.2, x0, y0, 0.2);
-    ui.push(-w, h - 5, 0.2, w, h - 5, 0.2);
-    if (i === 0) { rect(-w + 4, -h + 4, -2, h - 9); rect(2, 1, w - 4, h - 9); rect(2, -h + 4, w - 4, -3); }
-    else if (i === 1) { rect(-w + 4, 0, w - 4, h - 9); rect(-w + 4, -h + 4, -9, -4); rect(-5, -h + 4, 5, -4); rect(9, -h + 4, w - 4, -4); }
-    else { rect(-w + 4, -h + 4, -w + 14, h - 9); rect(-w + 18, -2, w - 4, h - 9); ui.push(-w + 18, -7, 0.2, w - 4, -7, 0.2, -w + 18, -11, 0.2, w - 12, -11, 0.2); }
-    const inner = lineMat();
-    const innerLines = segments(ui, inner);
-    innerLines.renderOrder = 2;
-    group.add(innerLines);
-    const back = innerLines.clone();
-    back.rotation.y = Math.PI;
-    group.add(back);
-    // Finer page furniture arrives last: window dots, text rows, a cursor.
-    const fineUi: number[] = [];
-    for (let j = 0; j < 3; j++) fineUi.push(-w + 2 + j * 2.4, h - 2.5, 0.2, -w + 3.2 + j * 2.4, h - 2.5, 0.2);
-    fineUi.push(w - 14, h - 2.5, 0.2, w - 3, h - 2.5, 0.2);
-    fineUi.push(-w + 6, h - 11.5, 0.2, -w + 13, h - 11.5, 0.2, -w + 6, h - 13.5, 0.2, -w + 11, h - 13.5, 0.2);
-    fineUi.push(w - 9, -h + 6, 0.2, w - 6, -h + 6, 0.2, w - 7.5, -h + 7.5, 0.2, w - 7.5, -h + 4.5, 0.2);
-    const more = lineMat();
-    const moreLines = segments(fineUi, more);
-    moreLines.renderOrder = 2;
-    group.add(moreLines);
-    const moreBack = moreLines.clone();
-    moreBack.rotation.y = Math.PI;
-    group.add(moreBack);
-    screens.push({ group, outline, fill, inner, more, stand, trigger: 3 + trig, a: 0, d: 0, s: 1 });
-  });
-
   // ── Surroundings: rack, ruler, compass, ground and drifting particles ──
   const GROUND = -34;
   const rackMat = lineMat();
   {
     const rack: number[] = [];
-    for (const [x, z] of [[SLAB, SLAB], [SLAB, -SLAB], [-SLAB, SLAB], [-SLAB, -SLAB]]) rack.push(x, GROUND, z, x, 3 * H + 44, z);
+    for (const [x, z] of [[SLAB, SLAB], [SLAB, -SLAB], [-SLAB, SLAB], [-SLAB, -SLAB]]) rack.push(x, GROUND, z, x, 2 * H + 44, z);
     // A height ruler beside the stack: long ticks at each layer.
     const rx = SLAB + 14, rz = -SLAB - 14;
-    rack.push(rx, GROUND, rz, rx, 3 * H + 44, rz);
-    for (let y = 0; y <= 3 * H + 40; y += 10) {
+    rack.push(rx, GROUND, rz, rx, 2 * H + 44, rz);
+    for (let y = 0; y <= 2 * H + 40; y += 10) {
       const l = y % H === 0 ? 9 : 3.5;
       rack.push(rx, y, rz, rx + l, y, rz);
     }
     scene.add(segments(rack, rackMat));
-  }
-  const compassMat = lineMat();
-  const compassMarkMat = lineMat();
-  const compassMark = segments([0, GROUND, 150, 0, GROUND, 176, -4, GROUND, 170, 0, GROUND, 176, 4, GROUND, 170, 0, GROUND, 176], compassMarkMat);
-  {
-    const ring: number[] = [];
-    for (const r of [150, 108]) {
-      for (let i = 0; i < 120; i++) {
-        const a0 = (i / 120) * Math.PI * 2, a1 = ((i + 1) / 120) * Math.PI * 2;
-        ring.push(Math.sin(a0) * r, GROUND, Math.cos(a0) * r, Math.sin(a1) * r, GROUND, Math.cos(a1) * r);
-      }
-    }
-    for (let d = 0; d < 360; d += 5) {
-      const a = (d / 180) * Math.PI;
-      const r1 = d % 40 === 0 ? 164 : d % 10 === 0 ? 157 : 153;
-      ring.push(Math.sin(a) * 150, GROUND, Math.cos(a) * 150, Math.sin(a) * r1, GROUND, Math.cos(a) * r1);
-    }
-    scene.add(segments(ring, compassMat));
-    scene.add(compassMark);
   }
   const groundMat = new THREE.LineBasicMaterial({ transparent: true, depthWrite: false, fog: true });
   {
@@ -541,8 +456,8 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     labels.push({ el, layer, isLayer, anchor, level, shown: false });
   };
   const propLabels = [
-    'PostgreSQL', 'tables', 'indexes', 'queries',
-    'Spring Boot', 'Java', 'business logic', 'integration', 'enterprise platform',
+    'bookings', 'tables', 'indexes', 'queries',
+    'availability', 'pricing', 'business logic', 'permissions', 'integration',
     'request in', 'REST', 'validation', 'JSON', 'response out',
   ];
   const propTops = [...DATA.map((d) => d[2]), ...SERVICES.map((d) => d[2] + 3), 11.4, 11.4, 11.4, 11.4, 11.4];
@@ -552,15 +467,8 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
       out.y += propTops[i] * (p.rise ? p.obj.scale.y : 1);
     }, () => p.d);
   });
-  ['React', 'TypeScript', 'Astro'].forEach((text, i) => {
-    const sc = screens[i];
-    addLabel(text, 3, false, (out) => {
-      out.copy(sc.group.position);
-      out.y += (HT / 2) * sc.s;
-    }, () => sc.d);
-  });
   const corner = new THREE.Vector3();
-  ['04 · data', '03 · service', '02 · api', '01 · interface'].forEach((text, k) => {
+  ['PostgreSQL', 'Java · Spring Boot', 'REST APIs'].forEach((text, k) => {
     addLabel(text, k, true, (out) => {
       // Pin to whichever slab corner is currently furthest right on screen.
       let best = -Infinity;
@@ -577,9 +485,9 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
   // ── Pulse + trail ──────────────────────────────────────────────
   const v = new THREE.Vector3();
   const trailPts: number[] = [];
-  const TOTAL = 5 * SAMPLES;
+  const TOTAL = QMAX * SAMPLES;
   for (let i = 0; i <= TOTAL; i++) {
-    pulseAt((i / TOTAL) * 5, v);
+    pulseAt((i / TOTAL) * QMAX, v);
     trailPts.push(v.x, v.y, v.z);
   }
   const trailGeo = new LineGeometry();
@@ -610,23 +518,12 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
   // ── Interaction state ──────────────────────────────────────────
   let width = 1, height = 1, wide = true;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-  let hovered = -1;
   if (!reduce) {
     window.addEventListener('pointermove', (e) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     }, { passive: true });
   }
-  root.querySelectorAll<HTMLElement>('[data-project]').forEach((el) => {
-    const i = Number(el.dataset.project);
-    const on = () => { hovered = i; };
-    const off = () => { if (hovered === i) hovered = -1; };
-    el.addEventListener('pointerenter', on);
-    el.addEventListener('pointerleave', off);
-    el.addEventListener('focusin', on);
-    el.addEventListener('focusout', off);
-  });
-
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
@@ -645,7 +542,8 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
   const target = new THREE.Vector3();
   const cLine = new THREE.Color();
   const cSolid = new THREE.Color();
-  let qc = story() - 1;
+  let ss = story();
+  let qc = qOf(ss);
   let reveal = reduce ? 1 : 0;
   let running = true;
   let first = true;
@@ -656,23 +554,27 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     requestAnimationFrame(frame);
     const time = (now - start) / 1000;
     const s = story();
-    const lc = s - 1; // −1 hero … 4 interface done … 5 end
-    qc = first || reduce ? lc : lerp(qc, lc, 0.085);
+    ss = first || reduce ? s : lerp(ss, s, 0.085);
+    qc = qOf(ss);
     pointer.sx = lerp(pointer.sx, pointer.x, 0.06);
     pointer.sy = lerp(pointer.sy, pointer.y, 0.06);
 
-    const t = smooth(2.7, 3.12, qc);
+    const t = lightAt(ss);
     paint(t);
     cLine.copy(cFg);
     renderer.setClearColor(cBg, 1);
 
-    const q = clamp(qc, 0, 5);
+    // The scene only exists during the dive: it fades in from the hero and out on the way back.
+    const vis = smooth(0.35, 0.9, ss) * (1 - smooth(2.15, 2.6, ss));
+    canvas.style.opacity = String(vis * (wide ? 1 : 0.6));
+    reveal = reduce ? 1 : smooth(0.4, 1.0, ss);
+
+    const q = clamp(qc, 0, QMAX);
     const b = smooth(-0.9, 0.1, qc); // dive from overview into the stack
-    const e = smooth(4.0, 4.6, qc); // pull back at the end
+    const e = smooth(3.1, 3.9, qc); // pull back after the pulse leaves
     const heroMix = clamp(-qc);
 
-    // Draw the stack in on load.
-    if (reveal < 1) reveal = Math.min(1, reveal + 0.012);
+    // The stack draws itself in as the hero scrolls away.
     layerLines.forEach((l, i) => {
       const count = l.geometry.getAttribute('position').count;
       const r = clamp(reveal * 1.6 - (i / layerLines.length) * 0.6);
@@ -685,7 +587,7 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     };
     // The api layer drops its construction lines as it turns solid: outlines only.
     const wire = (k: number) => (k === 2 ? 1 - smooth(0, 0.28, q - k) : 1);
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < LAYERS; k++) {
       const o = layerOpacity(k);
       layerMats[k].color.copy(cLine);
       layerMats[k].opacity = o;
@@ -701,7 +603,7 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
       m.depthWrite = o > 0.7;
       m.visible = o > 0.01;
     };
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < LAYERS; k++) {
       slabSolids[k].color.copy(cSolid);
       setSolid(slabSolids[k], SLAB_SOLID[k] * smooth(0, 0.28, q - k) * solidity(k));
     }
@@ -744,27 +646,6 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
       }
     }
 
-    screens.forEach((sc, i) => {
-      const on = q >= sc.trigger ? 1 : 0;
-      sc.a = first || reduce ? on : lerp(sc.a, on, 0.07);
-      const focus = hovered === -1 ? 1 : hovered === i ? 1 : 0.3;
-      const o = layerOpacity(3) * reveal;
-      sc.outline.color.copy(cLine);
-      sc.outline.opacity = o * focus;
-      sc.fill.color.copy(cFg);
-      sc.fill.opacity = sc.a * focus * clamp(o * 1.4);
-      sc.inner.color.copy(cBg);
-      sc.inner.opacity = sc.a * focus;
-      sc.d = first || reduce ? on : lerp(sc.d, on, 0.025);
-      sc.stand.color.copy(cSolid);
-      setSolid(sc.stand, sc.a * focus * solidity(3));
-      sc.more.color.copy(cBg);
-      sc.more.opacity = sc.d * focus;
-      sc.s = lerp(sc.s, hovered === i ? 1.22 : 1, 0.1);
-      sc.group.scale.setScalar(sc.s);
-      sc.group.rotation.y = Math.atan2(camera.position.x - sc.group.position.x, camera.position.z - sc.group.position.z);
-    });
-
     // Pulse, trail and glow.
     pulseAt(q, pulse);
     if (first) pulseSmooth.copy(pulse);
@@ -779,16 +660,12 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     glow.scale.setScalar(34 * beat);
     trailMat.color.copy(cAccent);
     trailMat.opacity = reveal;
-    trailGeo.instanceCount = Math.max(1, Math.floor((q / 5) * TOTAL));
+    trailGeo.instanceCount = Math.max(1, Math.floor((q / QMAX) * TOTAL));
 
     // Surroundings.
     (scene.fog as THREE.Fog).color.copy(cBg);
     rackMat.color.copy(cLine);
     rackMat.opacity = 0.2 * reveal;
-    compassMat.color.copy(cLine);
-    compassMat.opacity = 0.24 * reveal;
-    compassMarkMat.color.copy(cAccent);
-    compassMarkMat.opacity = reveal;
     groundMat.color.copy(cLine);
     groundMat.opacity = 0.13 * reveal;
     dustMat.color.copy(cLine);
@@ -808,34 +685,29 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
       pulseAt(f * q, m.position);
     });
 
-    // Camera: 40° of orbit per frame of the story.
+    // Camera: a slow quarter turn around the stack over the dive.
     const narrow = Math.max(1, 1.1 / camera.aspect);
-    let focusY = lerp(1.5 * H, pulseSmooth.y, b);
-    focusY = lerp(focusY, 1.5 * H + 30, e);
-    const r = lerp(lerp(580, 275, b), 610, e) * narrow;
+    let focusY = lerp(H, pulseSmooth.y, b);
+    focusY = lerp(focusY, H + 40, e);
+    const r = lerp(lerp(520, 320, b), 640, e) * narrow;
     // Keep the scene right of the copy on wide screens, above it on narrow ones.
-    if (wide) camera.setViewOffset(width, height, -width * lerp(lerp(0.14, 0.2, b), 0.2, e), 0, width, height);
-    else camera.setViewOffset(width, height, 0, height * 0.16, width, height);
-    // On narrow screens the copy sits over the scene once it gets busy, so quieten it.
-    canvas.style.opacity = wide ? '1' : String(lerp(1, 0.3, smooth(2.9, 3.3, qc)));
+    if (wide) camera.setViewOffset(width, height, -width * lerp(lerp(0.14, 0.23, b), 0.23, e), 0, width, height);
+    else camera.setViewOffset(width, height, 0, height * 0.3, width, height);
     const drift = reduce ? 0 : Math.sin(time * 0.25) * 0.07 * (1 - b);
-    const theta = 0.698 * (qc + 2) + drift + pointer.sx * 0.1;
+    const theta = 0.9 + 0.3 * qc + drift + pointer.sx * 0.1;
     const follow = b * (1 - e) * 0.35;
     target.set(pulseSmooth.x * follow, focusY, pulseSmooth.z * follow);
     camera.position.set(
       target.x + Math.sin(theta) * r,
-      focusY + lerp(lerp(170, 95, b), 230, e) * narrow - pointer.sy * 14,
+      focusY + lerp(lerp(150, 95, b), 220, e) * narrow - pointer.sy * 14,
       target.z + Math.cos(theta) * r,
     );
     camera.lookAt(target);
-    compassMark.rotation.y = theta;
 
     // Labels follow their objects in screen space.
     camera.updateMatrixWorld();
     for (const l of labels) {
-      let o = l.isLayer
-        ? Math.max(smooth(0.35, 0.9, heroMix), e) * reveal
-        : l.level() * clamp(1 - Math.abs(q - (l.layer + 0.45)) / 0.75) * (1 - e) * 1.5;
+      let o = l.level() * clamp(1 - Math.abs(q - (l.layer + 0.5)) / (l.isLayer ? 1 : 0.75)) * (1 - e) * 1.5 * vis;
       o = wide ? clamp(o) : 0;
       if (o >= 0.02) {
         l.anchor(v);
@@ -854,8 +726,8 @@ export function initRequestScene(root: HTMLElement, canvas: HTMLCanvasElement) {
       l.shown = true;
     }
 
-    hud(s, 40 * (qc + 2));
-    renderer.render(scene, camera);
+    hud(ss, q);
+    if (vis > 0.005) renderer.render(scene, camera);
     first = false;
   };
 
