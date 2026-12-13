@@ -1,295 +1,789 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Skills from '../components/Skills.astro';
-import Projects from '../components/Projects.astro';
-import Timeline from '../components/Timeline.astro';
-import Footer from '../components/Footer.astro';
-import CommandPalette from '../components/CommandPalette.tsx';
 import profile from '../data/profile.json';
+import projects from '../data/projects.json';
 
-const pageTitle = `${profile.name} | Full-Stack Software Engineer in Cluj-Napoca`;
-const pageDescription = `Full-stack software engineer in Cluj-Napoca building enterprise applications with Spring Boot, Angular, React, TypeScript, and data-driven technologies.`;
+const name = 'Denis Leonte';
+const title = `${profile.name} | Full-Stack Software Engineer in Cluj-Napoca`;
+const description =
+  'Full-stack software engineer in Cluj-Napoca building enterprise applications with Spring Boot, Angular, React, TypeScript, and data-driven technologies.';
+const canonical = new URL('/', Astro.site);
+const host = (url: string) => new URL(url).host;
+// What each project is, in plain words.
+const info: Record<string, [string, string]> = {
+  'project-1': ['plumbing & heating company', "Website for my father's plumbing and heating company in Suceava."],
+  'project-2': ['habit tracking app', 'A habit tracker I made for myself.'],
+  'project-3': ['construction firm, Rome', 'Website for a construction company in Rome that waterproofs terraces.'],
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: canonical.href,
+  name: title,
+  description,
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: profile.title,
+    url: canonical.href,
+    email: profile.email,
+    sameAs: [profile.socialLinks.github, profile.socialLinks.linkedin],
+  },
+};
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <a href="#about" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4">Skip to main content</a>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#f2f0ea" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <noscript>
+      <style>
+        .rq-canvas, .rq-hud-bottom, .rq-stagerail, .rq-chip { display: none; }
+      </style>
+    </noscript>
+  </head>
 
-  <Navbar />
-  <CommandPalette client:load />
+  <body>
+    <div class="rq" id="rq" data-ground="light" data-stage="0">
+      <a class="rq-skip" href="#process">Skip to content</a>
+      <canvas class="rq-canvas" id="rq-canvas" aria-hidden="true"></canvas>
 
-  <main id="main">
-    <Hero />
+      <header class="rq-top">
+        <a class="rq-name" href="/">{name}</a>
+        <nav class="rq-nav" aria-label="Primary">
+          <a href="#process">Process</a>
+          <a href="#work">Work</a>
+          <a href="/showcase">Showcase</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a class="rq-pill" href={`mailto:${profile.email}`}>Get in touch <span aria-hidden="true">↗</span></a>
+      </header>
 
-    <!-- Marquee 1: Tech Stack -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span class="mi">JAVA</span>
-        <span class="mi outline">Spring Boot</span>
-        <span class="mi">TypeScript</span>
-        <span class="mi outline">React</span>
-        <span class="mi">Angular</span>
-        <span class="mi outline">PostgreSQL</span>
-        <span class="mi">Docker</span>
-        <span class="mi outline">Python</span>
-        <span class="mi">PyTorch</span>
-        <!-- duplicate for seamless loop -->
-        <span class="mi">JAVA</span>
-        <span class="mi outline">Spring Boot</span>
-        <span class="mi">TypeScript</span>
-        <span class="mi outline">React</span>
-        <span class="mi">Angular</span>
-        <span class="mi outline">PostgreSQL</span>
-        <span class="mi">Docker</span>
-        <span class="mi outline">Python</span>
-        <span class="mi">PyTorch</span>
+      <ol class="rq-stagerail" aria-hidden="true">
+        <li><span>1</span> brief</li>
+        <li><span>2</span> design</li>
+        <li><span>3</span> build</li>
+        <li><span>4</span> launch</li>
+      </ol>
+
+      <div class="rq-hud-bottom" aria-hidden="true">
+        <span class="rq-mono">Cluj-Napoca</span>
+        <span class="rq-mono rq-hud-right" data-hud="depth"></span>
       </div>
-    </div>
 
-    <About />
+      <main>
+        <!-- 1 · Hero -->
+        <section class="rq-frame rq-hero" data-frame="hero" id="top">
+          <div class="rq-hero-grid">
+            <div class="rq-hero-copy">
+              <p class="rq-mono rq-label" data-reveal><span class="rq-hide-sm">Denis Leonte · </span>Full-stack software engineer · Cluj-Napoca</p>
+              <h1 class="rq-h1" data-reveal>I build websites and web applications.</h1>
+              <p class="rq-intro" data-reveal>
+                I'm a full-stack engineer at .msg Systems, working on a Mercedes-Benz Group project. I also build sites
+                for small businesses, starting with my father's.
+              </p>
+              <div class="rq-minipaths" data-reveal>
+                <a href="#contact">Hire me for your team <span aria-hidden="true">↓</span></a>
+                <a href="#contact">Get a website built <span aria-hidden="true">↓</span></a>
+              </div>
+            </div>
+            <div class="rq-demo-wrap" data-reveal>
+              <form class="rq-demo" id="demo" aria-labelledby="demo-title">
+                <div class="rq-demo-head">
+                  <span id="demo-title" class="rq-demo-title">Book a plumber</span>
+                  <span class="rq-mono">demo form</span>
+                </div>
+                <label class="rq-field">
+                  <span>When</span>
+                  <input type="text" value="Thursday, 10:00" readonly />
+                </label>
+                <label class="rq-field">
+                  <span>Your name</span>
+                  <input type="text" value="Maria" autocomplete="off" />
+                </label>
+                <button class="rq-book" type="submit">Book now</button>
+              </form>
+              <p class="rq-mono rq-demo-note">
+                Press the button to see what happens behind it. No plumber will be dispatched.
+              </p>
+            </div>
+          </div>
+        </section>
 
-    <!-- Marquee 2: Available -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track reverse">
-        <span class="mi outline" data-i18n="hero.available">Available for opportunities</span>
-        <span class="mi" data-i18n="hero.available">Available for opportunities</span>
-        <span class="mi outline" data-i18n="hero.available">Available for opportunities</span>
-        <span class="mi" data-i18n="hero.available">Available for opportunities</span>
-        <span class="mi outline" data-i18n="hero.available">Available for opportunities</span>
-        <span class="mi" data-i18n="hero.available">Available for opportunities</span>
-      </div>
-    </div>
+        <!-- 2 · Dive: behind the button -->
+        <section class="rq-frame rq-dive" data-frame="dive" id="dive">
+          <div class="rq-stage">
+            <div class="rq-chip" aria-hidden="true">
+              <span>Book a plumber · Thursday, 10:00</span>
+              <span class="rq-mono rq-accent">sending…</span>
+            </div>
+            <div class="rq-copy">
+              <p class="rq-mono rq-label rq-accent" data-reveal>behind the button</p>
+              <h2 class="rq-h2" data-reveal>What happens when you press it.</h2>
+              <ol class="rq-checklist">
+                <li data-step="0">
+                  <span class="rq-mark" aria-hidden="true"></span>
+                  <span class="rq-check-title">The booking is saved</span>
+                  <span class="rq-check-text">It goes into a database.</span>
+                </li>
+                <li data-step="1">
+                  <span class="rq-mark" aria-hidden="true"></span>
+                  <span class="rq-check-title">The time is checked</span>
+                  <span class="rq-check-text">The slot is free and the plumber works Thursdays.</span>
+                </li>
+                <li data-step="2">
+                  <span class="rq-mark" aria-hidden="true"></span>
+                  <span class="rq-check-title">Other systems are updated</span>
+                  <span class="rq-check-text">
+                    The calendar and invoicing are updated and an SMS goes out. All of it takes about a second.
+                  </span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
 
-    <Skills />
-    <Projects />
-    <Timeline />
+        <!-- 3 · Back on the surface -->
+        <section class="rq-frame rq-back rq-pin" data-frame="back">
+          <div class="rq-stage">
+            <div class="rq-back-grid">
+              <div class="rq-back-copy">
+                <div class="rq-booked" data-at="0.02">
+                  <span class="rq-booked-title">✓ Booked: Thursday, 10:00</span>
+                  <span>A confirmation SMS has been sent.</span>
+                </div>
+                <h2 class="rq-h2 rq-h2-big" data-at="0.14">I work on every part of this, from the form to the database.</h2>
+                <p class="rq-lead" data-at="0.3">A typical project goes like this.</p>
+              </div>
+              <ol class="rq-process-list">
+                <li data-at="0.34">
+                  <span class="rq-dot"></span>
+                  <div><span class="rq-step-title">1 · Brief</span><span class="rq-step-text">You describe what you need.</span></div>
+                </li>
+                <li data-at="0.46">
+                  <span class="rq-dot"></span>
+                  <div><span class="rq-step-title">2 · Design</span><span class="rq-step-text">I draw the pages.</span></div>
+                </li>
+                <li data-at="0.58">
+                  <span class="rq-dot"></span>
+                  <div><span class="rq-step-title">3 · Build</span><span class="rq-step-text">I build and test them.</span></div>
+                </li>
+                <li data-at="0.7">
+                  <span class="rq-dot"></span>
+                  <div><span class="rq-step-title">4 · Launch</span><span class="rq-step-text">The site goes live.</span></div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
 
-    <!-- Marquee 3: CTA -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span class="mi" data-i18n="hero.letsBuild">Let's build something</span>
-        <span class="mi outline" data-i18n="hero.letsBuild">Let's build something</span>
-        <span class="mi" data-i18n="hero.letsBuild">Let's build something</span>
-        <span class="mi outline" data-i18n="hero.letsBuild">Let's build something</span>
-        <span class="mi" data-i18n="hero.letsBuild">Let's build something</span>
-        <span class="mi outline" data-i18n="hero.letsBuild">Let's build something</span>
-      </div>
-    </div>
-
-    <!-- Contact -->
-    <section id="contact">
-      <div class="contact-inner">
-        <div class="contact-num">05 / contact</div>
-        <h2 class="contact-title">
-          <span data-i18n-html="contact.talkTitle1">Let's <em>talk.</em></span><br>
-          <span class="contact-outline" data-i18n="contact.talkTitle2">Send a signal.</span>
-        </h2>
-        <div class="contact-grid">
-          <div class="contact-copy">
-            <p class="contact-sub" data-i18n="contact.talkSub">
-              Open to full-time roles, contract work, or just nerding out about distributed systems and espresso.
-              Drop a line — I read everything.
-            </p>
-            <div class="contact-trust">
-              <strong data-i18n="responsePromise.full">You'll receive a personal reply within 2 business days.</strong>
-              <div>
-                <a href="/contact#faq" data-i18n="faq.title">A few useful answers.</a>
-                <a href="/privacy" data-i18n="footer.privacy">Privacy</a>
+        <!-- 4 · Brief and design -->
+        <section class="rq-frame rq-process rq-pin" data-frame="process" id="process">
+          <div class="rq-stage">
+            <h2 class="rq-h2 rq-h2-mid" data-reveal>
+              First we talk about what you need.<br /><span class="rq-accent">Then I draw the pages.</span>
+            </h2>
+            <div class="rq-panels">
+              <div class="rq-paper rq-brief">
+                <p class="rq-mono rq-paper-label">1 · an example brief</p>
+                <div class="rq-wish" data-at="0.06"><span class="rq-letter">A</span><span class="rq-hand">Customers can book online.</span></div>
+                <div class="rq-wish" data-at="0.2"><span class="rq-letter">B</span><span class="rq-hand">Services and prices are listed.</span></div>
+                <div class="rq-wish" data-at="0.34"><span class="rq-letter">C</span><span class="rq-hand">It works on phones.</span></div>
+                <p class="rq-hand rq-signoff" data-at="0.46">Real briefs are longer.</p>
+              </div>
+              <div class="rq-paper rq-sketch">
+                <p class="rq-mono rq-paper-label">2 · first draft of the pages</p>
+                <div class="rq-sketch-body">
+                  <div class="rq-sketch-page">
+                    <div class="rq-wf-nav" data-at="0.14"><span class="rq-bar" style="width: 90px"></span><span class="rq-bar" style="width: 90px"></span></div>
+                    <div class="rq-wf-hero" data-at="0.28">
+                      <span class="rq-wf-lines"><span class="rq-bar rq-bar-dark" style="width: 80%"></span><span class="rq-bar" style="width: 56%"></span></span>
+                      <span class="rq-wf-cta">Book now</span>
+                      <span class="rq-letter rq-letter-corner">A</span>
+                    </div>
+                    <div class="rq-wf-cards" data-at="0.52">
+                      <span class="rq-wf-card"><span class="rq-bar rq-bar-dark" style="width: 70%"></span><span class="rq-bar" style="width: 50%"></span><span class="rq-price">€ ___</span></span>
+                      <span class="rq-wf-card"><span class="rq-bar rq-bar-dark" style="width: 70%"></span><span class="rq-bar" style="width: 50%"></span><span class="rq-price">€ ___</span></span>
+                      <span class="rq-wf-card"><span class="rq-bar rq-bar-dark" style="width: 70%"></span><span class="rq-bar" style="width: 50%"></span><span class="rq-price">€ ___</span></span>
+                      <span class="rq-letter rq-letter-corner">B</span>
+                    </div>
+                    <div class="rq-wf-foot" data-at="0.62"><span class="rq-bar" style="width: 60%"></span></div>
+                  </div>
+                  <div class="rq-sketch-phone" data-at="0.72">
+                    <span class="rq-bar" style="width: 50px"></span>
+                    <span class="rq-wf-phone-block" style="height: 56px"></span>
+                    <span class="rq-wf-phone-cta"></span>
+                    <span class="rq-wf-phone-block" style="height: 40px"></span>
+                    <span class="rq-wf-phone-block" style="height: 40px"></span>
+                    <span class="rq-letter rq-letter-corner">C</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <div class="contact-channels">
-            <a class="channel" href={`mailto:${profile.email}`}>
-              <div>
-                <div class="channel-name" data-i18n="contact.channelEmail">Email</div>
-                <div class="channel-sub">{profile.email}</div>
+        </section>
+
+        <!-- 5 · Build -->
+        <section class="rq-frame rq-build rq-pin" data-frame="build" id="build">
+          <div class="rq-stage">
+            <div class="rq-build-grid">
+              <div class="rq-build-copy">
+                <h2 class="rq-h2" data-reveal>Then I build it.</h2>
+                <p class="rq-p" data-reveal>
+                  I build the pages and the system behind them, and test it with you before launch. At .msg Systems I
+                  have worked on this kind of system since 2024.
+                </p>
               </div>
-              <div class="channel-arrow">↗</div>
-            </a>
-            <a class="channel" href={profile.socialLinks.github} target="_blank" rel="noopener">
-              <div>
-                <div class="channel-name" data-i18n="contact.channelGitHub">GitHub</div>
-                <div class="channel-sub">/DenisLeonte</div>
+              <div class="rq-build-demo">
+                <p class="rq-mono rq-build-label">what visitors see · React · TypeScript</p>
+                <div class="rq-browser">
+                  <div class="rq-browser-bar">
+                    <span></span><span></span><span></span>
+                    <span class="rq-mono rq-browser-url">yourbusiness.com · work in progress</span>
+                  </div>
+                  <div class="rq-site">
+                    <div class="rq-site-nav" data-at="0.08">
+                      <strong>Instalații Suceava</strong>
+                      <span><span>Services</span><span>Prices</span><span>Contact</span></span>
+                    </div>
+                    <div class="rq-site-hero" data-at="0.2">
+                      <span class="rq-site-slogan">Plumbing and heating in Suceava.</span>
+                      <span class="rq-site-cta" data-at="0.3">Book now</span>
+                    </div>
+                    <div class="rq-site-cards">
+                      <span class="rq-site-card" data-at="0.34"><strong>Repairs</strong><span>from € 50</span></span>
+                      <span class="rq-site-card" data-at="0.44"><strong>Installation</strong><span>from € 120</span></span>
+                      <span class="rq-site-card rq-site-card-last">
+                        <span class="rq-site-placeholder" data-at-hide="0.6">not built yet</span>
+                        <span class="rq-site-solid" data-at="0.6"><strong>Heating</strong><span>from € 90</span></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="rq-behind" data-at="0.58">
+                  <p class="rq-mono rq-accent">behind the page</p>
+                  <div class="rq-behind-grid">
+                    <div><strong>Database</strong><span>stores bookings, customers and prices</span><em class="rq-mono">PostgreSQL</em></div>
+                    <div><strong>Business rules</strong><span>decide who can book what, and when</span><em class="rq-mono">Java · Spring Boot</em></div>
+                    <div><strong>Connections</strong><span>link the site to your calendar, SMS and invoicing</span><em class="rq-mono">REST APIs · Docker</em></div>
+                  </div>
+                </div>
               </div>
-              <div class="channel-arrow">↗</div>
-            </a>
-            <a class="channel" href={profile.socialLinks.linkedin} target="_blank" rel="noopener">
-              <div>
-                <div class="channel-name" data-i18n="contact.channelLinkedIn">LinkedIn</div>
-                <div class="channel-sub">/in/leontedenis</div>
-              </div>
-              <div class="channel-arrow">↗</div>
-            </a>
-            <a class="channel" href="/resume.pdf" target="_blank">
-              <div>
-                <div class="channel-name" data-i18n="contact.channelResume">Resume</div>
-                <div class="channel-sub" data-i18n="contact.resumeSub">PDF, 1 page</div>
-              </div>
-              <div class="channel-arrow">↗</div>
-            </a>
-            <a class="channel channel-cta" href="/contact">
-              <div>
-                <div class="channel-name" data-i18n="contact.contactForm">Contact Form</div>
-                <div class="channel-sub" data-i18n="contact.contactFormSub">Send a message directly</div>
-              </div>
-              <div class="channel-arrow">↗</div>
-            </a>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
-  </main>
+        </section>
 
-  <Footer />
-</Layout>
+        <!-- 6 · Launch and contact -->
+        <section class="rq-frame rq-launch" data-frame="launch" id="work">
+          <div class="rq-launch-inner">
+            <div class="rq-launch-head">
+              <h2 class="rq-h2 rq-h2-mid" data-reveal>Three sites I built that are live now.</h2>
+              <span class="rq-live" data-reveal><span aria-hidden="true"></span>3 live sites</span>
+            </div>
+            <ul class="rq-projects">
+              {
+                projects.map((p) => (
+                  <li data-reveal>
+                    <a href={p.liveUrl} target="_blank" rel="noopener">
+                      <span class="rq-shot">
+                        <img
+                          src={`/images/projects/${p.id}-960.webp`}
+                          alt={p.alt}
+                          width="960"
+                          height="480"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                      <span class="rq-project-row">
+                        <span class="rq-project-name">
+                          {p.name} <span aria-hidden="true">↗</span>
+                        </span>
+                        <span class="rq-mono">{info[p.id]?.[0] ?? host(p.liveUrl)}</span>
+                      </span>
+                      <span class="rq-project-text">{info[p.id]?.[1]}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="rq-contact" id="contact">
+              <a class="rq-path" href={`mailto:${profile.email}?subject=A%20role%20on%20our%20team`} data-reveal>
+                <span class="rq-path-title">Hire me for your team <span aria-hidden="true">↗</span></span>
+                <span class="rq-mono">I'm open to full-time and contract roles.</span>
+              </a>
+              <a class="rq-path" href="/contact" data-reveal>
+                <span class="rq-path-title">Get a website built <span aria-hidden="true">↗</span></span>
+                <span class="rq-mono">Tell me what your business does and I'll write back with how I'd approach it.</span>
+              </a>
+              <div class="rq-cta" data-reveal>
+                <a class="rq-mail" href={`mailto:${profile.email}`} data-magnetic>
+                  {profile.email} <span aria-hidden="true">↗</span>
+                </a>
+                <span class="rq-mono">I reply within 2 business days.</span>
+              </div>
+            </div>
+            <footer class="rq-footer" data-reveal>
+              <div class="rq-links">
+                <a href={profile.socialLinks.github} target="_blank" rel="noopener">GitHub ↗</a>
+                <a href={profile.socialLinks.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a href="/resume.pdf" target="_blank">Resume ↗</a>
+                <a href="/contact">Contact form</a>
+              </div>
+              <div class="rq-links rq-mono">
+                <span>Cluj-Napoca · © {new Date().getFullYear()} {name}</span>
+                <a href="/privacy">Privacy</a>
+                <a href="/classic">Classic version</a>
+              </div>
+            </footer>
+          </div>
+        </section>
+      </main>
+    </div>
 
-<style is:global>
-  /* Marquee */
-  .marquee {
-    overflow: hidden;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding: 28px 0;
-    position: relative;
-    z-index: 1;
-    background: var(--bg);
-  }
-  .marquee-track {
-    display: flex;
-    gap: 48px;
-    animation: scroll-x 30s linear infinite;
-    white-space: nowrap;
-    width: max-content;
-  }
-  .marquee-track.reverse { animation-direction: reverse; }
-  .mi {
-    font-family: var(--sans);
-    font-size: clamp(24px, 6vw, 90px);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    color: var(--text);
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 48px;
-  }
-  .mi::after {
-    content: '✦';
-    font-size: 0.4em;
-    color: var(--green);
-  }
-  .mi:last-child::after { display: none; }
-  .mi.outline {
-    color: transparent;
-    -webkit-text-stroke: 1px var(--text);
-  }
-  @keyframes scroll-x {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
+    <script>
+      import { initRequestScene } from '../scripts/request-scene';
 
-  /* Contact section */
-  #contact {
-    background: var(--bg);
-    padding: 160px 32px 120px;
-    position: relative;
-    z-index: 1;
-  }
-  .contact-inner { max-width: 1400px; margin: 0 auto; }
-  .contact-num {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-faint);
-    letter-spacing: 0.1em;
-    margin-bottom: 12px;
-  }
-  .contact-title {
-    font-family: var(--sans);
-    font-size: clamp(48px, 9vw, 160px);
-    font-weight: 700;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-    margin-bottom: 60px;
-    color: var(--text);
-  }
-  .contact-title em, .contact-title :global(em) {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    color: var(--green);
-  }
-  .contact-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--text);
-  }
-  .contact-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    border-top: 1px solid var(--line);
-    padding-top: 60px;
-  }
-  .contact-sub {
-    font-size: 18px;
-    color: var(--text-dim);
-    line-height: 1.6;
-    max-width: 460px;
-  }
-  .contact-trust {
-    max-width: 460px;
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    font-family: var(--mono);
-    font-size: 10px;
-    line-height: 1.7;
-  }
-  .contact-trust strong { display: block; color: var(--green); font-weight: 400; margin-bottom: 10px; }
-  .contact-trust div { display: flex; gap: 18px; flex-wrap: wrap; }
-  .contact-trust a { color: var(--text-faint); text-decoration: none; }
-  .contact-trust a:hover, .contact-trust a:focus-visible { color: var(--text); text-decoration: underline; }
-  .contact-channels { display: flex; flex-direction: column; }
-  .channel {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-    color: var(--text);
-    transition: padding 0.2s;
-  }
-  .channel:hover,
-  .channel:active { padding-left: 12px; }
-  .channel:first-child { border-top: 1px solid var(--line); }
-  .channel-name {
-    font-family: var(--sans);
-    font-size: 20px;
-    font-weight: 500;
-  }
-  .channel-sub {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-faint);
-    letter-spacing: 0.05em;
-    margin-top: 4px;
-  }
-  .channel-arrow {
-    font-family: var(--mono);
-    font-size: 18px;
-    color: var(--text-faint);
-    transition: color 0.2s;
-  }
-  .channel:hover .channel-arrow { color: var(--green); }
-  .channel-cta { border-color: var(--green); }
-  .channel-cta .channel-name { color: var(--green); }
-  .channel-cta .channel-arrow { color: var(--green); }
+      const root = document.getElementById('rq') as HTMLElement;
+      const canvas = document.getElementById('rq-canvas') as HTMLCanvasElement;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.classList.add('js');
 
-  @media (max-width: 768px) {
-    #contact { padding: 80px 16px; }
-    .contact-grid { grid-template-columns: 1fr; }
-  }
-</style>
+      // Copy fades in line by line as it arrives.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) entry.target.classList.toggle('in', entry.isIntersecting);
+        },
+        { rootMargin: '-8% 0px -8% 0px' },
+      );
+      root.querySelectorAll('.rq-frame').forEach((frame) => {
+        frame.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el, i) => {
+          el.style.setProperty('--i', String(i));
+          io.observe(el);
+        });
+      });
+
+      // Pinned frames reveal their pieces by scroll progress, and un-reveal on the way back.
+      const pinned = Array.from(root.querySelectorAll<HTMLElement>('.rq-pin'));
+      let ticking = false;
+      const updatePinned = () => {
+        ticking = false;
+        for (const frame of pinned) {
+          const r = frame.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > window.innerHeight + 200) continue;
+          const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+          frame.querySelectorAll<HTMLElement>('[data-at]').forEach((el) => {
+            el.classList.toggle('on', p >= Number(el.dataset.at));
+          });
+          frame.querySelectorAll<HTMLElement>('[data-at-hide]').forEach((el) => {
+            el.classList.toggle('off', p >= Number(el.dataset.atHide));
+          });
+        }
+      };
+      const schedule = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updatePinned);
+        }
+      };
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      updatePinned();
+
+      // The demo form: pressing the button starts the dive.
+      const demo = document.getElementById('demo') as HTMLFormElement | null;
+      demo?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dive = document.getElementById('dive');
+        if (!dive) return;
+        const top = dive.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + window.innerHeight * 0.1, behavior: reduce ? 'auto' : 'smooth' });
+      });
+
+      // The email button leans slightly toward the cursor.
+      const magnet = root.querySelector<HTMLElement>('[data-magnetic]');
+      if (magnet && !reduce && window.matchMedia('(pointer: fine)').matches) {
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            const r = magnet.getBoundingClientRect();
+            const dx = e.clientX - (r.left + r.width / 2);
+            const dy = e.clientY - (r.top + r.height / 2);
+            const near = Math.hypot(dx, dy) < 180;
+            magnet.style.transform = near ? `translate(${dx * 0.12}px, ${dy * 0.18}px)` : '';
+          },
+          { passive: true },
+        );
+      }
+
+      initRequestScene(root, canvas);
+    </script>
+
+    <style is:global>
+      html { scroll-behavior: smooth; }
+      body { margin: 0; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+      .rq {
+        --bg: #f2f0ea;
+        --fg: #111110;
+        --dim: #55524b;
+        --accent: #0b7a3b;
+        --pad: clamp(18px, 2.8vw, 40px);
+        --hero: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .rq *, .rq *::before, .rq *::after { box-sizing: border-box; }
+      .rq a { color: inherit; text-underline-offset: 4px; }
+      .rq a:hover { color: var(--accent); }
+      .rq a:focus-visible, .rq button:focus-visible, .rq input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+      .rq-mono { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.01em; color: var(--dim); }
+      .rq-accent { color: var(--accent); }
+      .rq ol, .rq ul { list-style: none; margin: 0; padding: 0; }
+
+      .rq-skip { position: absolute; left: -9999px; }
+      .rq-skip:focus { left: var(--pad); top: 12px; z-index: 30; background: var(--fg); color: var(--bg); padding: 10px 14px; }
+
+      .rq-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; pointer-events: none; }
+      .rq.no-gl .rq-canvas { display: none; }
+
+      /* ── Fixed chrome ─────────────────────────────── */
+      .rq-top {
+        position: fixed; z-index: 20; top: 0; left: 0; right: 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 18px var(--pad); font-size: 14px;
+      }
+      .rq-name { font-weight: 500; text-decoration: none; padding: 12px 0; }
+      .rq-nav { display: flex; gap: clamp(16px, 2.4vw, 32px); }
+      .rq-nav a { text-decoration: none; padding: 12px 0; }
+      .rq-pill {
+        text-decoration: none; border: 1px solid color-mix(in srgb, var(--fg) 50%, transparent);
+        border-radius: 999px; padding: 11px 18px; white-space: nowrap; transition: background 0.2s, color 0.2s;
+      }
+      .rq a.rq-pill:hover { background: var(--fg); color: var(--bg); }
+
+      .rq-stagerail {
+        position: fixed; z-index: 20; top: 84px; left: var(--pad); display: flex; gap: 20px;
+        font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: var(--dim);
+        opacity: 0; transition: opacity 0.3s; pointer-events: none;
+      }
+      .rq-stagerail li { white-space: nowrap; }
+      .rq-stagerail span { color: inherit; }
+      .rq-stagerail li::before { content: '○ '; }
+      .rq:not([data-stage='0']) .rq-stagerail { opacity: 1; }
+      .rq[data-stage='1'] .rq-stagerail li:nth-child(-n + 1),
+      .rq[data-stage='2'] .rq-stagerail li:nth-child(-n + 2),
+      .rq[data-stage='3'] .rq-stagerail li:nth-child(-n + 3),
+      .rq[data-stage='4'] .rq-stagerail li { color: var(--accent); }
+      .rq[data-stage='1'] .rq-stagerail li:nth-child(-n + 1)::before,
+      .rq[data-stage='2'] .rq-stagerail li:nth-child(-n + 2)::before,
+      .rq[data-stage='3'] .rq-stagerail li:nth-child(-n + 3)::before,
+      .rq[data-stage='4'] .rq-stagerail li::before { content: '● '; }
+
+      .rq-hud-bottom {
+        position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; pointer-events: none;
+        display: flex; justify-content: space-between; gap: 16px; padding: 0 var(--pad) 22px;
+      }
+      .rq[data-stage='4'] .rq-hud-bottom { opacity: 0; }
+
+      /* Callouts pinned to objects in the scene (positioned by the scene script) */
+      .rq-labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+      .rq-tag { position: absolute; left: 0; top: 0; opacity: 0; color: var(--fg); will-change: transform, opacity; }
+      .rq-tag::before { content: ''; position: absolute; left: 0; top: 0; width: 28px; height: 1px; background: currentColor; opacity: 0.55; transform-origin: 0 0; transform: rotate(-45deg); }
+      .rq-tag::after { content: ''; position: absolute; left: -2px; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+      .rq-tag span { position: absolute; left: 24px; top: -33px; white-space: nowrap; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.02em; }
+      .rq-tag-layer::before { width: 40px; transform: none; }
+      .rq-tag-layer span { left: 48px; top: -8px; color: var(--dim); }
+
+      /* ── Frames ───────────────────────────────────── */
+      .rq main { position: relative; z-index: 10; }
+      .rq-frame { padding: 0 var(--pad); }
+      .rq-stage {
+        position: sticky; top: 0; height: 100vh; height: 100svh;
+        display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 3vh, 28px);
+        padding: 120px 0 72px;
+      }
+      .rq-pin { min-height: 260vh; }
+      .rq-label { margin: 0; }
+      .rq-h2 { margin: 0; font-weight: 300; font-size: clamp(36px, 4.8vw, 72px); line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+      .rq-h2-big { font-size: clamp(34px, 5.8vw, 84px); letter-spacing: -0.045em; }
+      .rq-h2-mid { font-size: clamp(30px, 4.2vw, 60px); letter-spacing: -0.04em; }
+      .rq-p { margin: 0; max-width: 26rem; font-size: 18px; line-height: 1.45; color: color-mix(in srgb, var(--fg) 84%, var(--bg)); }
+      .rq-lead { margin: 0; max-width: 34rem; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.35; }
+
+      /* 1 · hero */
+      .rq-hero { min-height: 100vh; min-height: 100svh; }
+      .rq-hero-grid {
+        min-height: 100vh; min-height: 100svh; padding: 110px 0 70px;
+        display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(24px, 4vw, 72px); align-items: center;
+        opacity: calc(1 - var(--hero) * 1.5);
+      }
+      .rq-hero-copy { display: flex; flex-direction: column; gap: clamp(18px, 3vh, 30px); }
+      .rq-h1 { margin: 0; font-weight: 300; font-size: clamp(44px, 7.4vw, 112px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+      .rq-intro { margin: 0; max-width: 29rem; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.4; }
+      .rq-minipaths { display: flex; flex-wrap: wrap; gap: 12px; }
+      .rq-minipaths a {
+        text-decoration: none; white-space: nowrap; font-size: 15px; padding: 12px 20px; border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--fg) 50%, transparent); transition: background 0.2s, color 0.2s;
+      }
+      .rq .rq-minipaths a:hover { background: var(--fg); color: var(--bg); }
+
+      .rq-demo-wrap { display: flex; flex-direction: column; gap: 14px; }
+      .rq-demo {
+        background: #fff; color: #111110; border: 2px solid #111110; border-radius: 22px; padding: 26px;
+        display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+      }
+      .rq-demo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .rq-demo-title { font-weight: 600; font-size: 22px; letter-spacing: -0.02em; }
+      .rq-demo .rq-mono { color: #55524b; }
+      .rq-field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #55524b; }
+      .rq-field input {
+        font: inherit; font-size: 16px; color: #111110; height: 46px; padding: 0 14px;
+        border: 1.5px solid #b7b3a8; border-radius: 10px; background: #fff;
+      }
+      .rq-book {
+        font: inherit; font-weight: 600; font-size: 18px; cursor: pointer; height: 56px; border: 0; border-radius: 999px;
+        background: #0b7a3b; color: #fff; margin-top: 6px;
+        box-shadow: 0 0 0 10px rgba(11, 122, 59, 0.16), 0 0 0 22px rgba(11, 122, 59, 0.07);
+        animation: rq-pulse 2.6s ease-in-out infinite;
+      }
+      .rq-book:hover { background: #09652f; }
+      .rq-demo-note { margin: 0; line-height: 1.5; }
+      @keyframes rq-pulse {
+        50% { box-shadow: 0 0 0 14px rgba(11, 122, 59, 0.2), 0 0 0 30px rgba(11, 122, 59, 0.05); }
+      }
+
+      /* 2 · dive */
+      .rq-dive { min-height: 440vh; }
+      .rq-dive .rq-stage { justify-content: flex-start; padding-top: 22vh; }
+      .rq-chip {
+        position: absolute; top: 96px; left: 52%; width: min(26rem, 40vw);
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        border: 1.5px solid var(--fg); border-radius: 12px; padding: 10px 16px; font-size: 14px; background: var(--bg);
+      }
+      .rq-copy { max-width: min(32rem, 40vw); display: flex; flex-direction: column; gap: 18px; }
+      .rq-dive .rq-h2 { font-size: clamp(38px, 4.6vw, 68px); }
+      .rq-checklist { display: flex; flex-direction: column; margin-top: 10px; }
+      .rq-checklist li {
+        display: grid; grid-template-columns: 28px 1fr; column-gap: 14px; padding: 14px 0;
+        border-top: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); opacity: 0.45; transition: opacity 0.4s;
+      }
+      .rq-checklist li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+      .rq-checklist li[data-state='now'], .rq-checklist li[data-state='done'] { opacity: 1; }
+      .rq-mark { grid-row: span 2; font-size: 18px; line-height: 1.3; color: var(--dim); }
+      .rq-mark::before { content: '○'; }
+      .rq-checklist li[data-state='now'] .rq-mark::before { content: '…'; color: var(--fg); }
+      .rq-checklist li[data-state='done'] .rq-mark::before { content: '✓'; color: var(--accent); }
+      .rq-check-title { font-size: 20px; letter-spacing: -0.01em; }
+      .rq-check-text { font-size: 15px; color: var(--dim); }
+
+      /* 3 · back on the surface */
+      .rq-back { min-height: 190vh; }
+      .rq-back-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+      .rq-back-copy { display: flex; flex-direction: column; gap: clamp(18px, 3vh, 30px); }
+      .rq-booked {
+        align-self: flex-start; min-width: min(30rem, 100%); display: flex; flex-direction: column; gap: 4px;
+        border: 2px solid #0b7a3b; background: #f1faf4; border-radius: 16px; padding: 18px 22px; color: #4a4945; font-size: 15px;
+      }
+      .rq-booked-title { font-weight: 600; font-size: 20px; color: #0b7a3b; }
+      .rq-process-list { display: flex; flex-direction: column; gap: 0; }
+      .rq-process-list li { display: flex; gap: 18px; position: relative; padding-bottom: 38px; }
+      .rq-process-list li:last-child { padding-bottom: 0; }
+      .rq-process-list li:not(:last-child)::before { content: ''; position: absolute; left: 7px; top: 20px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--fg) 25%, transparent); }
+      .rq-dot { flex: 0 0 16px; height: 16px; margin-top: 5px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--fg) 40%, transparent); background: var(--bg); position: relative; }
+      .rq-process-list li:first-child .rq-dot { border-color: var(--accent); }
+      .rq-step-title { display: block; font-size: 24px; letter-spacing: -0.02em; font-weight: 500; }
+      .rq-step-text { display: block; font-size: 15px; color: var(--dim); }
+
+      /* 4 · brief and design */
+      .rq-process {
+        min-height: 320vh;
+        background-image: linear-gradient(rgba(17, 17, 16, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(17, 17, 16, 0.06) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+      .rq-process .rq-stage { padding-top: 120px; justify-content: center; }
+      .rq-panels { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(20px, 3.4vw, 56px); align-items: start; min-height: 0; }
+      .rq-paper {
+        background: #fff; color: #111110; border: 2px solid #111110; border-radius: 6px; padding: 20px 24px;
+        box-shadow: 8px 8px 0 rgba(17, 17, 16, 0.12);
+      }
+      .rq-paper .rq-mono { color: #55524b; }
+      .rq-paper-label { margin: 0 0 14px; }
+      .rq-brief { display: flex; flex-direction: column; gap: 16px; transform: rotate(-0.5deg); min-height: min(50vh, 430px); }
+      .rq-wish { display: flex; gap: 14px; align-items: flex-start; }
+      .rq-letter {
+        flex: 0 0 28px; height: 28px; border-radius: 50%; background: #0b7a3b; color: #fff; font-weight: 600; font-size: 13px;
+        display: flex; align-items: center; justify-content: center; margin-top: 4px;
+      }
+      .rq-hand { font-family: 'Caveat', cursive; font-weight: 700; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.02; }
+      .rq-signoff { margin: auto 0 0; color: #6b6a66; font-size: 24px; }
+      .rq-sketch { transform: rotate(0.4deg); }
+      .rq-sketch-body { display: flex; gap: 22px; align-items: flex-end; }
+      .rq-sketch-page { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+      .rq-bar { display: block; height: 10px; background: #d5d2c9; }
+      .rq-bar-dark { background: #b7b3a8; height: 13px; }
+      .rq-wf-nav { display: flex; justify-content: space-between; }
+      .rq-wf-hero { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; height: clamp(70px, 11vh, 100px); border: 2px solid #9c9a94; padding: 0 18px; }
+      .rq-wf-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+      .rq-wf-cta { flex: 0 0 auto; border: 2.5px solid #0b7a3b; border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: 600; color: #0b7a3b; white-space: nowrap; }
+      .rq-letter-corner { position: absolute; right: -14px; top: -14px; margin: 0; }
+      .rq-wf-cards { position: relative; display: flex; gap: 12px; }
+      .rq-wf-card { flex: 1; min-width: 0; height: clamp(76px, 12vh, 110px); border: 2px solid #9c9a94; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+      .rq-price { margin-top: auto; font-size: 12px; color: #55524b; }
+      .rq-wf-foot { height: 40px; border: 2px solid #9c9a94; display: flex; align-items: center; padding: 0 14px; }
+      .rq-sketch-phone {
+        position: relative; flex: 0 0 clamp(96px, 11vw, 150px); height: clamp(220px, 36vh, 320px); border: 2.5px solid #111110; border-radius: 22px;
+        padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; background: #fbfaf6;
+      }
+      .rq-wf-phone-block { display: block; border: 2px solid #9c9a94; }
+      .rq-wf-phone-cta { display: block; height: 28px; border: 2.5px solid #0b7a3b; border-radius: 999px; }
+      .rq-sketch-phone .rq-letter-corner { right: -10px; top: 40px; }
+
+      /* 5 · build */
+      .rq-build { min-height: 300vh; }
+      .rq-build-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
+      .rq-build-copy { display: flex; flex-direction: column; gap: 20px; }
+      .rq-build-label { margin: 0 0 8px; text-align: right; }
+      .rq-browser { background: #fff; color: #111110; border: 2px solid #111110; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.14); }
+      .rq-browser-bar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #f2f0ea; border-bottom: 2px solid #111110; }
+      .rq-browser-bar > span:not(.rq-browser-url) { width: 10px; height: 10px; border-radius: 50%; background: #b7b3a8; }
+      .rq-browser-url { margin-left: 12px; color: #55524b; }
+      .rq-site { padding: 18px 24px 22px; display: flex; flex-direction: column; gap: 14px; min-height: clamp(220px, 40vh, 330px); }
+      .rq-site-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .rq-site-nav strong { font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+      .rq-site-nav span span { margin-left: 16px; font-size: 13px; color: #33322f; }
+      .rq-site-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #14713f; color: #fff; border-radius: 8px; padding: clamp(16px, 3vh, 30px) 24px; }
+      .rq-site-slogan { font-size: clamp(18px, 2vw, 26px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; max-width: 16em; }
+      .rq-site-cta { background: #fff; color: #14713f; border-radius: 999px; padding: 10px 22px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+      .rq-site-cards { display: flex; gap: 12px; flex: 1; }
+      .rq-site-card { flex: 1; min-width: 0; min-height: 70px; position: relative; display: flex; flex-direction: column; gap: 4px; background: #e3ede6; border-radius: 8px; padding: 12px 14px; font-size: 12px; color: #4a4945; }
+      .rq-site-card strong { font-size: 14px; color: #111110; }
+      .rq-site-card-last { background: transparent; padding: 0; }
+      .rq-site-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 2px dashed #9c9a94; border-radius: 8px; color: #8a877e; transition: opacity 0.3s; }
+      .rq-site-placeholder.off { opacity: 0; }
+      .rq-site-solid { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4px; background: #e3ede6; border-radius: 8px; padding: 12px 14px; }
+      .rq-site-solid strong { font-size: 14px; color: #111110; }
+      .rq-behind { margin-top: 14px; background: #111110; color: #f2f0ea; border-radius: 12px; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+      .rq-behind .rq-mono { color: #5cf08a; margin: 0; }
+      .rq-behind-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .rq-behind-grid > div { display: flex; flex-direction: column; gap: 4px; border: 1.5px solid #5e5c57; border-radius: 8px; padding: 12px 14px; min-height: 104px; }
+      .rq-behind-grid strong { font-weight: 400; font-size: 17px; letter-spacing: -0.01em; }
+      .rq-behind-grid span { font-size: 13px; color: #a9a69e; }
+      .rq-behind-grid em { margin-top: auto; font-style: normal; color: #5cf08a; }
+
+      /* 6 · launch and contact */
+      .rq-launch { padding-top: clamp(110px, 16vh, 170px); padding-bottom: 36px; min-height: 100vh; }
+      .rq-launch-inner { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(26px, 5vh, 52px); }
+      .rq-launch-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+      .rq-live { display: inline-flex; align-items: center; gap: 10px; border: 1.5px solid #0b7a3b; color: #0b7a3b; background: #f1faf4; border-radius: 999px; padding: 10px 18px; font-weight: 500; font-size: 15px; }
+      .rq-live span { width: 10px; height: 10px; border-radius: 50%; background: #0b7a3b; box-shadow: 0 0 0 5px rgba(11, 122, 59, 0.2); }
+      .rq-projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .rq-projects a { display: flex; flex-direction: column; gap: 10px; text-decoration: none; }
+      .rq-shot { display: block; border: 2px solid #111110; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1); transition: transform 0.25s ease, box-shadow 0.25s ease; background: #fff; }
+      .rq-shot img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: top; }
+      .rq-projects a:hover .rq-shot, .rq-projects a:focus-visible .rq-shot { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(0, 0, 0, 0.14); }
+      .rq-project-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .rq-project-name { font-size: 22px; letter-spacing: -0.02em; }
+      .rq-project-text { font-size: 14px; line-height: 1.4; color: #33322f; }
+      .rq-contact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); align-items: stretch; scroll-margin-top: 100px; }
+      .rq-path {
+        display: flex; flex-direction: column; gap: 8px; text-decoration: none; padding: 22px 26px; border-radius: 16px;
+        border: 1.5px solid color-mix(in srgb, var(--fg) 50%, transparent); transition: background 0.2s, color 0.2s, border-color 0.2s;
+      }
+      .rq a.rq-path:hover, .rq a.rq-path:focus-visible { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+      .rq a.rq-path:hover .rq-mono, .rq a.rq-path:focus-visible .rq-mono { color: var(--bg); opacity: 0.8; }
+      .rq-path-title { font-size: clamp(21px, 2vw, 26px); letter-spacing: -0.02em; }
+      .rq-cta { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
+      .rq-mail { display: inline-block; background: var(--fg); color: var(--bg) !important; text-decoration: none; font-size: 17px; padding: 16px 26px; border-radius: 999px; transition: transform 0.25s ease-out; }
+      .rq-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); padding-top: 14px; font-size: 14px; }
+      .rq-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+      .rq-links a { padding: 12px 0; color: inherit; }
+
+      /* Reveals */
+      .rq.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+      .rq.js [data-reveal].in { opacity: 1; transform: none; }
+      .rq.js [data-at] { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+      .rq.js [data-at].on { opacity: 1; transform: none; }
+
+      @media (max-width: 899px) {
+        .rq-nav { display: none; }
+        .rq-stagerail { top: 72px; gap: 12px; }
+        .rq-hide-sm { display: none; }
+        .rq-hero { min-height: 0; }
+        .rq-hero-grid { grid-template-columns: 1fr; align-content: start; min-height: 100svh; padding: 88px 0 28px; gap: 16px; }
+        .rq-hero-copy { display: contents; }
+        .rq-label { order: 1; }
+        .rq-h1 { order: 2; font-size: 40px; }
+        .rq-intro { order: 3; font-size: 16px; }
+        .rq-demo-wrap { order: 4; }
+        .rq-minipaths { order: 5; gap: 8px; }
+        .rq-minipaths a { font-size: 14px; padding: 10px 14px; }
+        .rq-demo { padding: 16px; gap: 8px; border-radius: 18px; }
+        .rq-demo-title { font-size: 19px; }
+        .rq-field input { height: 42px; }
+        .rq-book { height: 50px; font-size: 17px; margin-top: 4px; box-shadow: 0 0 0 7px rgba(11, 122, 59, 0.16); }
+        .rq-demo-note { display: none; }
+        .rq-chip { left: var(--pad); right: var(--pad); width: auto; }
+        .rq-copy { max-width: 100%; }
+        .rq-dive .rq-stage { justify-content: flex-end; padding: 0 0 12px; }
+        .rq-dive .rq-copy { gap: 10px; margin: 0 calc(var(--pad) * -1); padding: 64px var(--pad) 0; background: linear-gradient(to bottom, transparent 0, var(--bg) 52px); }
+        .rq-dive .rq-h2 { font-size: 30px; }
+        .rq-checklist { margin-top: 0; }
+        .rq-checklist li { padding: 8px 0; }
+        .rq-check-title { font-size: 17px; }
+        .rq-check-text { font-size: 13px; line-height: 1.35; }
+        .rq-back-grid, .rq-build-grid, .rq-panels { grid-template-columns: 1fr; }
+        .rq-process-list { display: none; }
+        .rq-pin { min-height: 0; }
+        .rq-pin .rq-stage { position: static; height: auto; padding: 36px 0 20px; justify-content: flex-start; }
+        .rq-back .rq-stage { padding-top: 96px; }
+        .rq-frame[id] { scroll-margin-top: 70px; }
+        .rq.js [data-at] { opacity: 1; transform: none; }
+        .rq-site-placeholder { display: none; }
+        .rq-brief { min-height: 0; }
+        .rq-behind-grid { grid-template-columns: 1fr; }
+        .rq-projects, .rq-contact { grid-template-columns: 1fr; }
+        .rq-build-label { text-align: left; }
+        .rq-hud-bottom { display: none; }
+        .rq-top { background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding-bottom: 10px; }
+        .rq-stagerail { top: 66px; padding: 4px var(--pad) 6px; left: 0; right: 0; background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rq.js [data-reveal] { transition: opacity 0.3s; transform: none; }
+        .rq.js [data-at] { transition: opacity 0.3s; transform: none; }
+        .rq-book { animation: none; }
+        .rq-mail { transition: none; }
+      }
+    </style>
+  </body>
+</html>
